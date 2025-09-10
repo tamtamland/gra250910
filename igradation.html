@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>スクロールで染まるグラデーション文字</title>
+    <style>
+        body {
+            height: 200vh;
+            /* スクロール用に縦長に */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #111;
+            margin: 0;
+            font-family: sans-serif;
+        }
+
+        .grad-text {
+            font-size: 5rem;
+            font-weight: bold;
+            color: black;
+            position: relative;
+        }
+
+        .grad-text::after {
+            content: attr(data-text);
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, #7b2ff7, #00f0b5, #7b2ff7);
+            background-size: 300% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: flow 6s linear infinite;
+            /* グラデーションを流す */
+            opacity: 0;
+            /* 最初は非表示 */
+            transition: opacity 0.2s linear;
+        }
+
+        @keyframes flow {
+            0% {
+                background-position: 0% center;
+            }
+
+            100% {
+                background-position: 100% center;
+            }
+        }
+
+        @media (max-width:420px) {
+            .card {
+                width: 92%;
+                padding: 20px;
+                border-radius: 14px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="grad-text" data-text="サッと装着、パッと明るく">
+        サッと装着、パッと明るく
+    </div>
+
+    <script>
+        const text = document.querySelector('.grad-text::after');
+        // ↑ 疑似要素は直接取れないので工夫
+        const gradText = document.querySelector('.grad-text');
+
+        window.addEventListener('scroll', () => {
+            const scrollTop = window.scrollY;
+            const maxScroll = window.innerHeight; // 1画面分で染まる
+            const opacity = Math.min(scrollTop / maxScroll, 1);
+
+            // 疑似要素にopacityを渡すためにCSS変数を利用
+            gradText.style.setProperty('--grad-opacity', opacity);
+        });
+    </script>
+
+    <style>
+        /* opacity制御をCSS変数で行う */
+        .grad-text::after {
+            opacity: var(--grad-opacity, 0);
+        }
+    </style>
+</body>
+
+</html>
